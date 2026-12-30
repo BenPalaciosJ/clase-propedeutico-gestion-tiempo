@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>La fecha no se mueve — Taller de Gestión del Tiempo (UJK)</title>
+  <style>
+:root{--bg:#fff;--ink:#16130f;--muted:#5c564c;--panel:#f3f1ec;--red:#e03a17;--blue:#2438d8;--yellow:#f2b705;--green:#0e7a4f;--red-soft:#fdeae5;--blue-soft:#e6e9fd;--yellow-soft:#fdf3d3;--green-soft:#e2f2e9;--card:#fff;--shadow:6px 6px 0 var(--ink);--radius:16px}
+@media(prefers-color-scheme:dark){:root{--bg:#131211;--ink:#f3efe6;--muted:#b3ab9c;--panel:#1e1c19;--red:#ff6a4d;--blue:#8fa0ff;--yellow:#ffc61a;--green:#4cc38a;--red-soft:#3a2019;--blue-soft:#22264a;--yellow-soft:#3a3010;--green-soft:#173528;--card:#1a1917;--shadow:6px 6px 0 rgba(0,0,0,.85)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,sans-serif;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:40px}
+.container{max-width:1120px;margin:0 auto;padding:0 20px}
+header.hero{padding:34px 0 26px;border-bottom:3px solid var(--ink)}
+.hero .badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.badge{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;border:1.5px solid var(--ink);border-radius:999px;padding:4px 12px;background:var(--yellow-soft)}
+.badge:nth-child(2){background:var(--blue-soft)}.badge:nth-child(3){background:var(--red-soft)}
+.hero h1{font-size:clamp(2.6rem,8vw,5.4rem);font-weight:900;letter-spacing:-.03em;text-transform:uppercase;line-height:1.02;margin:10px 0 12px}
+.hero p{font-size:clamp(1.05rem,2.4vw,1.35rem);font-weight:600;max-width:62ch;margin:0}
+.session-bar{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:2px solid var(--ink);padding:14px 0}
+.session-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+label.field{display:flex;flex-direction:column;gap:5px;font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+select,input[type=text],input[type=number],textarea{padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--card);font-family:"Archivo",sans-serif;text-transform:none;letter-spacing:0;font-size:1rem}
+select:focus,input:focus,textarea:focus{outline:3px solid var(--yellow);outline-offset:1px}
+.status-pill{display:inline-flex;align-items:center;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:.85rem;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;background:var(--blue-soft)}
+.status-pill.ok{background:var(--green-soft)}.status-pill.warn{background:var(--yellow-soft)}
+main{padding:30px 0 50px}
+.group-banner{border:2px solid var(--ink);border-radius:14px;background:var(--blue-soft);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:26px}
+.group-banner h2{margin:0 0 4px;font-size:1.35rem;font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+.group-banner p{margin:0;color:var(--muted);font-weight:600}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:26px}
+button.tab-btn{font-weight:800;font-size:.92rem;padding:10px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--card)}
+button.tab-btn:hover{background:var(--yellow-soft)}
+button.tab-btn[aria-selected=true]{background:var(--ink);color:var(--bg)}
+section.card{border:2px solid var(--ink);border-radius:16px;padding:26px;background:var(--card);box-shadow:var(--shadow);margin-bottom:26px}
+section.card[hidden]{display:none}
+section.card h3{font-size:clamp(1.5rem,3.5vw,2.1rem);font-weight:900;text-transform:uppercase;letter-spacing:-.02em;line-height:1.08;margin:0 0 8px}
+.subtitle{color:var(--muted);font-size:1.05rem;max-width:68ch;margin:0 0 22px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800;padding:11px 22px;min-height:46px}
+.btn:hover{opacity:.88}.btn.secondary{background:transparent;color:var(--ink)}.btn.ok{background:var(--green);color:#fff}.btn.small{padding:6px 12px;font-size:.82rem;min-height:36px}
+.actions-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:860px){.grid-2,.grid-3{grid-template-columns:1fr}.session-bar{position:static}}
+.poll-option{display:block;width:100%;text-align:left;border:2px solid var(--ink);border-radius:14px;background:var(--card);padding:16px;font-weight:700;min-height:56px;margin-bottom:12px}
+.poll-option:hover{background:var(--yellow-soft)}.poll-option.selected,.poll-option[aria-pressed=true]{background:var(--yellow);color:#16130f}
+.kpi-box{border:2px solid var(--ink);border-radius:14px;padding:18px;background:var(--panel);text-align:center}
+.kpi-box .num{font-size:clamp(2rem,5vw,3rem);font-weight:900;line-height:1}
+.kpi-box .lbl{font-family:"IBM Plex Mono",monospace;font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:6px}
+.slider-row{display:grid;grid-template-columns:170px 1fr 74px;gap:12px;align-items:center;padding:9px 0}
+@media(max-width:560px){.slider-row{grid-template-columns:120px 1fr 64px}}
+input[type=range]{width:100%;accent-color:var(--red);height:36px}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.matrix{grid-template-columns:1fr}}
+.matrix>div,.kanban-col{border:2px solid var(--ink);border-radius:14px;padding:16px;background:var(--panel)}
+.matrix>div:nth-child(1){background:var(--red-soft)}.matrix>div:nth-child(2){background:var(--green-soft)}.matrix>div:nth-child(3){background:var(--yellow-soft)}.matrix>div:nth-child(4){background:var(--blue-soft)}
+.chip,.task-chip{border:2px solid var(--ink);border-radius:12px;background:var(--card);padding:12px;font-weight:700;margin-bottom:10px}
+.chip .actions,.task-chip .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pomodoro-display{font-size:clamp(3.4rem,10vw,6rem);font-weight:900;text-align:center;line-height:1;font-variant-numeric:tabular-nums;margin:18px 0}
+.quiz-q{border:2px solid var(--ink);border-radius:14px;padding:18px;margin-bottom:16px;background:var(--panel)}
+.quiz-q label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-weight:600;cursor:pointer}
+input[type=radio]{width:20px;height:20px;accent-color:var(--red);flex:0 0 auto;margin-top:2px}
+footer{border-top:3px solid var(--ink);padding:24px 20px 40px;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.quad{border:2px solid var(--ink);border-radius:14px;padding:16px;background:var(--panel)}.quad:nth-child(1){background:var(--red-soft)}.quad:nth-child(2){background:var(--green-soft)}.quad:nth-child(3){background:var(--yellow-soft)}.quad:nth-child(4){background:var(--blue-soft)}.quad h4,.kanban-col h4{margin:0 0 12px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em}.chip-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.slider-head{display:flex;justify-content:space-between;font-weight:700}.slider-head output{font-family:'IBM Plex Mono',monospace}
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <h1>La fecha<br>no se mueve.</h1>
+      <p>Taller práctico de gestión del tiempo y mini-WBS para entregas reales (11 al 15 de enero). Cada grupo trabaja con casos de su carrera y sincroniza su avance al dashboard privado del profesor.</p>
+      <div class="badge-row">
+        <span class="badge">Universidad Jannette Klein</span>
+        <span class="badge">Duración: 2 horas</span>
+        <span class="badge">Regla ×1.5 + 1 día de colchón</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="session-bar">
+    <div class="container session-grid">
+      <label class="field">
+        Grupo / Sesión
+        <select id="groupSelect">
+          <option value="1LEM">1LEM — Diseño y Publicidad en Moda (7 ene 2027)</option>
+          <option value="1MP">1MP — Mercadotecnia y Publicidad en Moda (8 ene 2027)</option>
+          <option value="1LA">1LA — Lic. en Moda / Comercial (8 ene 2027)</option>
+          <option value="1LB">1LB — Lic. en Moda / Operativo (8 ene 2027)</option>
+        </select>
+      </label>
+      <label class="field">
+        Equipo o Nombre completo
+        <input id="studentName" type="text" placeholder="Ej. Equipo 3 — Ana y Diego" />
+      </label>
+      <div>
+        <div class="status-pill" id="progressPill">Avance: 0%</div>
+      </div>
+      <div>
+        <div class="status-pill" id="syncStatus">Sin envíos aún</div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <div class="group-banner" id="groupBanner"></div>
+
+    <nav class="tabs" role="tablist" aria-label="Actividades del taller">
+      <button class="tab-btn" role="tab" aria-selected="true" data-tab="tab-poll">1. Diagnóstico</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-168">2. 168 horas</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-eisenhower">3. Eisenhower</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-calc">4. Regla ×1.5 + 1</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-kanban">5. Kanban</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-pomodoro">6. Pomodoro</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-quiz">7. Quiz y Compromiso</button>
+    </nav>
+
+    <!-- 1. DIAGNÓSTICO -->
+    <section class="card" id="tab-poll">
+      <h3>1. Votación rápida: ¿dónde se rompe tu semana?</h3>
+      <p class="subtitle">Selecciona el principal obstáculo que sueles enfrentar en un proyecto de tu carrera.</p>
+      <div id="pollOptions"></div>
+      <div class="actions-row">
+        <button class="btn" id="btnSendPoll">Guardar y enviar diagnóstico</button>
+      </div>
+    </section>
+
+    <!-- 2. 168 HORAS -->
+    <section class="card" id="tab-168" hidden>
+      <h3>2. Auditoría de 168 horas semanales</h3>
+      <p class="subtitle">Ajusta cuánto tiempo real dedicas a la semana. Las horas disponibles para tu proyecto del 11 al 15 de enero se calculan automáticamente.</p>
+      <div class="grid-2">
+        <div id="slidersWrap"></div>
+        <div>
+          <div class="kpi-box" style="margin-bottom:0.75rem;">
+            <div class="num" id="kpiUsed">0 h</div>
+            <div class="lbl">Horas comprometidas</div>
+          </div>
+          <div class="kpi-box" id="kpiFreeBox">
+            <div class="num" id="kpiFree">168 h</div>
+            <div class="lbl">Horas libres reales para proyecto</div>
+          </div>
+          <div class="actions-row">
+            <button class="btn" id="btnSend168">Guardar y enviar 168 h</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. EISENHOWER -->
+    <section class="card" id="tab-eisenhower" hidden>
+      <h3>3. Matriz de Eisenhower (casos de tu grupo)</h3>
+      <p class="subtitle">Clasifica las tareas típicas de tu entrega usando los botones Q1–Q4 en cada tarjeta.</p>
+      <div class="matrix" id="eisenhowerBoard"></div>
+      <div class="actions-row">
+        <button class="btn secondary" id="btnResetEisenhower">Reiniciar tarjetas</button>
+        <button class="btn" id="btnSendEisenhower">Guardar y enviar matriz</button>
+      </div>
+    </section>
+
+    <!-- 4. CALCULADORA x1.5 + 1 DÍA -->
+    <section class="card" id="tab-calc" hidden>
+      <h3>4. Estimación realista (×1.5 + 1 día de colchón)</h3>
+      <p class="subtitle">Ingresa tus horas optimistas por cada bloque de la mini-WBS de tu grupo.</p>
+      <div id="wbsInputs" class="grid-2"></div>
+      <div class="grid-3" style="margin-top:1rem;">
+        <div class="kpi-box">
+          <div class="num" id="calcBase">0 h</div>
+          <div class="lbl">Horas optimistas</div>
+        </div>
+        <div class="kpi-box">
+          <div class="num" id="calcAdjusted">0 h</div>
+          <div class="lbl">Con factor ×1.5</div>
+        </div>
+        <div class="kpi-box">
+          <div class="num" id="calcBuffer">1 día</div>
+          <div class="lbl">Colchón recomendado</div>
+        </div>
+      </div>
+      <div class="actions-row">
+        <button class="btn" id="btnSendCalc">Guardar y enviar estimación</button>
+      </div>
+    </section>
+
+    <!-- 5. KANBAN -->
+    <section class="card" id="tab-kanban" hidden>
+      <h3>5. Tablero Kanban de la semana (11–15 ene)</h3>
+      <p class="subtitle">Mueve las tareas de tu proyecto entre columnas para planear el arranque y cierre.</p>
+      <div class="grid-3" id="kanbanBoard"></div>
+      <div class="actions-row">
+        <button class="btn secondary" id="btnResetKanban">Reiniciar tablero</button>
+        <button class="btn" id="btnSendKanban">Guardar y enviar Kanban</button>
+      </div>
+    </section>
+
+    <!-- 6. POMODORO -->
+    <section class="card" id="tab-pomodoro" hidden>
+      <h3>6. Bloque de enfoque Pomodoro</h3>
+      <p class="subtitle">Practica un bloque de trabajo sin distracciones (25 min foco / 5 min pausa).</p>
+      <div class="pomodoro-display" id="pomoDisplay">25:00</div>
+      <div class="actions-row" style="justify-content:center;">
+        <button class="btn ok" id="pomoStart">Iniciar</button>
+        <button class="btn secondary" id="pomoPause">Pausar</button>
+        <button class="btn secondary" id="pomoReset">Reiniciar 25:00</button>
+        <button class="btn secondary" id="pomoBreak">Pausa 5:00</button>
+      </div>
+    </section>
+
+    <!-- 7. QUIZ Y COMPROMISO -->
+    <section class="card" id="tab-quiz" hidden>
+      <h3>7. Mini-Quiz de cierre y compromiso</h3>
+      <p class="subtitle">Responde estas 3 preguntas rápidas y registra un compromiso concreto para tu entrega.</p>
+      <div id="quizWrap"></div>
+      <label class="field" style="margin-top:0.75rem;">
+        Mi compromiso concreto para esta semana
+        <textarea id="commitmentInput" rows="3" placeholder="Ej. Bloquear 2 horas el martes 12 para cerrar fotografía y dejar el jueves 14 como colchón."></textarea>
+      </label>
+      <div class="actions-row">
+        <button class="btn" id="btnSendQuiz">Calificar y enviar cierre</button>
+      </div>
+      <p id="quizFeedback" style="font-weight:600; margin-top:0.75rem;"></p>
+    </section>
+  </main>
+
+  <footer>
+    Taller «La fecha no se mueve» · Sincronizado con Google Apps Script + Google Sheets (Dashboard privado del profesor).
+  </footer>
+
+  <script>
+    // =====================================================================
+    // 1. CONFIGURACIÓN DEL CONECTOR (REEMPLAZA CON TU URL /exec DE APPS SCRIPT)
+    // =====================================================================
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxJf_vY_7GPpSzAGKI9R4s-EIkz46LLth91eWfewy_aSsK7-Jp8VTxWNwvyGfsTr0foww/exec';
+
+    // =====================================================================
+    // 2. DICCIONARIO TEMÁTICO POR GRUPO (1LEM, 1MP, 1LA, 1LB)
+    // =====================================================================
+    const GROUP_CONFIG = {
+      '1LEM': {
+        titulo: '1LEM — Diseño y Publicidad en Moda',
+        contexto: 'Enfoque del proyecto: campaña visual, dirección de arte, sesión fotográfica y entrega de piezas publicitarias.',
+        poll: [
+          'Subestimo el tiempo de retoque y edición final de fotos',
+          'Los cambios de concepto a última hora retrasan todo',
+          'Se me juntan entregas de otras materias con la sesión',
+          'Dejo el armado de la presentación para la madrugada'
+        ],
+        tareasEisenhower: [
+          'Confirmar locación y modelo para la sesión de mañana',
+          'Definir el moodboard y paleta final de campaña',
+          'Responder mensajes de dudas sin urgencia del chat',
+          'Ajustar detalles decorativos que no cambian la calificación'
+        ],
+        wbs: [
+          { id: 'concepto', label: 'Concepto y moodboard (h)', defaultVal: 3 },
+          { id: 'produccion', label: 'Sesión fotográfica / producción (h)', defaultVal: 5 },
+          { id: 'edicion', label: 'Edición y dirección de arte (h)', defaultVal: 4 },
+          { id: 'entrega', label: 'Armado de presentación final (h)', defaultVal: 2 }
+        ],
+        kanban: [
+          'Brief creativo aprobado',
+          'Prueba de vestuario e iluminación',
+          'Selección de 10 fotos finales',
+          'Exportar PDF de campaña'
+        ]
+      },
+      '1MP': {
+        titulo: '1MP — Mercadotecnia y Publicidad en Moda',
+        contexto: 'Enfoque del proyecto: estrategia de lanzamiento, ventanas de pauta, calendario promocional y métricas.',
+        poll: [
+          'No defino fechas límite claras para copies y artes',
+          'Subestimo el tiempo de investigación de audiencia y competencia',
+          'Coordinación lenta con el equipo al aprobar el plan de medios',
+          'Dejo el armado de presupuesto y KPIs hasta el último día'
+        ],
+        tareasEisenhower: [
+          'Entregar calendario de pauta antes del corte de hoy',
+          'Validar objetivos SMART y buyer persona del lanzamiento',
+          'Revisar tendencias virales sin relación con la campaña',
+          'Rediseñar diapositivas que ya están listas y claras'
+        ],
+        wbs: [
+          { id: 'mercado', label: 'Análisis de mercado y benchmark (h)', defaultVal: 3 },
+          { id: 'estrategia', label: 'Estrategia y mix de medios (h)', defaultVal: 4 },
+          { id: 'contenidos', label: 'Calendario y copies promocionales (h)', defaultVal: 4 },
+          { id: 'metricas', label: 'Presupuesto, KPIs y deck final (h)', defaultVal: 2 }
+        ],
+        kanban: [
+          'Definir segmento objetivo',
+          'Matriz de competencia lista',
+          'Calendario editorial enero',
+          'Validación de presupuesto'
+        ]
+      },
+      '1LA': {
+        titulo: '1LA — Licenciatura en Moda (Enfoque Comercial)',
+        contexto: 'Enfoque del proyecto: mini-WBS de colección cápsula, costos, muestrario y propuesta comercial.',
+        poll: [
+          'Subestimo los tiempos de proveeduría y compra de telas',
+          'No calculo un colchón para ajustes de patronaje o confección',
+          'Me cuesta dividir la colección en entregables pequeños',
+          'Dejo la ficha técnica y costos para el final'
+        ],
+        tareasEisenhower: [
+          'Corregir error en molde de prenda clave para revisión',
+          'Planear ruta de compras de insumos y avíos',
+          'Buscar inspiración extra cuando el diseño ya cerró',
+          'Ordenar carpetas antiguas sin fecha de entrega'
+        ],
+        wbs: [
+          { id: 'investigacion', label: 'Investigación y concepto de colección (h)', defaultVal: 3 },
+          { id: 'compras', label: 'Proveeduría y compra de insumos (h)', defaultVal: 4 },
+          { id: 'muestrario', label: 'Patronaje y prototipos (h)', defaultVal: 6 },
+          { id: 'fichas', label: 'Fichas técnicas y costeo (h)', defaultVal: 3 }
+        ],
+        kanban: [
+          'Selección de paleta y textiles',
+          'Cotización de insumos',
+          'Trazo de moldes base',
+          'Armar ficha técnica final'
+        ]
+      },
+      '1LB': {
+        titulo: '1LB — Licenciatura en Moda (Enfoque Operativo)',
+        contexto: 'Enfoque del proyecto: control de cronograma, secuenciación de taller, calidad y entrega puntual.',
+        poll: [
+          'Dependencia de un solo integrante bloquea al resto',
+          'Retrabajos por no revisar requisitos desde el día 1',
+          'Falta de seguimiento diario a los avances del equipo',
+          'Saturación de tareas en los últimos dos días'
+        ],
+        tareasEisenhower: [
+          'Resolver cuello de botella en entrega del equipo hoy',
+          'Establecer checklist de calidad y fechas de corte',
+          'Atender comentarios menores antes de terminar el núcleo',
+          'Repetir pruebas ya validadas por el profesor'
+        ],
+        wbs: [
+          { id: 'planeacion', label: 'Planeación y asignación de roles (h)', defaultVal: 2 },
+          { id: 'ejecucion', label: 'Desarrollo operativo principal (h)', defaultVal: 6 },
+          { id: 'calidad', label: 'Control de calidad y ajustes (h)', defaultVal: 4 },
+          { id: 'cierre', label: 'Empaque y presentación final (h)', defaultVal: 2 }
+        ],
+        kanban: [
+          'Roles y responsables claros',
+          'Revisión de avances al 50%',
+          'Pruebas y control de calidad',
+          'Entrega verificada sin pendientes'
+        ]
+      }
+    };
+
+    const SLIDERS_168 = [
+      { id: 'sueno', label: 'Sueño', defaultVal: 52, max: 80 },
+      { id: 'clases', label: 'Clases y traslados', defaultVal: 38, max: 70 },
+      { id: 'tareas', label: 'Otras materias', defaultVal: 18, max: 50 },
+      { id: 'personal', label: 'Comidas, ejercicio y vida personal', defaultVal: 28, max: 60 }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'Si estimas que una actividad tomará 4 horas en escenario ideal, ¿cuánto debes reservar con la regla ×1.5?',
+        opts: ['4 horas', '5 horas', '6 horas', '8 horas'],
+        ans: 2
+      },
+      {
+        q: '¿Para qué sirve el "+1 día de colchón" antes de una entrega inamovible?',
+        opts: [
+          'Para empezar el proyecto un día después',
+          'Para absorber imprevistos, ajustes y revisión final sin perder la fecha',
+          'Para saltarte la planeación semanal',
+          'Para agregar tareas opcionales'
+        ],
+        ans: 1
+      },
+      {
+        q: 'En la matriz de Eisenhower, ¿en qué cuadrante deberías invertir tiempo preventivo para evitar crisis?',
+        opts: [
+          'Q1: Urgente e importante',
+          'Q2: Importante, no urgente',
+          'Q3: Urgente, no importante',
+          'Q4: Ni urgente ni importante'
+        ],
+        ans: 1
+      }
+    ];
+
+    // =====================================================================
+    // 3. ESTADO GLOBAL Y ENVÍO A GOOGLE APPS SCRIPT + SHEETS
+    // =====================================================================
+    const state = {
+      grupo: '1LEM',
+      equipo_alumno: '',
+      completed: new Set(),
+      pollChoice: '',
+      horasLibres: 0,
+      eisenhowerItems: [], // { text, quad: 'Q1'|'Q2'|'Q3'|'Q4' }
+      kanbanItems: [],     // { text, col: 'Por hacer'|'En proceso'|'Hecho' }
+      horasBase: 0,
+      horasAjustadas: 0,
+      quizScore: 0
+    };
+
+    function getProgressPct() {
+      return Math.round((state.completed.size / 6) * 100);
+    }
+
+    function updateProgressUI() {
+      const pct = getProgressPct();
+      const pill = document.getElementById('progressPill');
+      pill.textContent = `Avance: ${pct}% (${state.completed.size}/6)`;
+      pill.className = 'status-pill' + (pct === 100 ? ' ok' : '');
+    }
+
+    async function enviarEventoDocente(actividad, extra = {}) {
+      const alumno = document.getElementById('studentName').value.trim() || 'Anónimo';
+      state.equipo_alumno = alumno;
+      const statusEl = document.getElementById('syncStatus');
+
+      const payload = {
+        grupo: state.grupo,
+        equipo_alumno: alumno,
+        actividad,
+        progreso_pct: getProgressPct(),
+        horas_estimadas: Number(extra.horas_estimadas ?? state.horasAjustadas ?? 0),
+        dias_buffer: Number(extra.dias_buffer ?? 1),
+        puntaje_quiz: Number(extra.puntaje_quiz ?? state.quizScore ?? 0),
+        prioridad_eisenhower: extra.prioridad_eisenhower || '',
+        estado_kanban: extra.estado_kanban || '',
+        compromiso: extra.compromiso || document.getElementById('commitmentInput').value.trim(),
+        detalle: extra.detalle || {}
+      };
+
+      // Respaldo local inmediato
+      const storageKey = `taller_${payload.grupo}_${payload.equipo_alumno}`;
+      localStorage.setItem(storageKey, JSON.stringify({ ...payload, savedAt: Date.now() }));
+
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PEGA_AQUI')) {
+        statusEl.textContent = 'Guardado local (falta URL /exec)';
+        statusEl.className = 'status-pill warn';
+        return;
+      }
+
+      statusEl.textContent = 'Sincronizando...';
+      statusEl.className = 'status-pill';
+
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        statusEl.textContent = `Enviado: ${actividad}`;
+        statusEl.className = 'status-pill ok';
+      } catch (err) {
+        console.warn('No se pudo sincronizar (respaldo local activo):', err);
+        statusEl.textContent = 'Error de red (guardado local)';
+        statusEl.className = 'status-pill warn';
+      }
+    }
+
+    // =====================================================================
+    // 4. RENDERIZADO DINÁMICO SEGÚN GRUPO
+    // =====================================================================
+    function renderGroupContent() {
+      const cfg = GROUP_CONFIG[state.grupo];
+      document.getElementById('groupBanner').innerHTML =
+        `<h2>${cfg.titulo}</h2><p>${cfg.contexto}</p>`;
+
+      // 1. Poll
+      const pollWrap = document.getElementById('pollOptions');
+      pollWrap.innerHTML = '';
+      state.pollChoice = '';
+      cfg.poll.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'poll-option';
+        btn.setAttribute('aria-pressed', 'false');
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          pollWrap.querySelectorAll('.poll-option').forEach(b => b.setAttribute('aria-pressed', 'false'));
+          btn.setAttribute('aria-pressed', 'true');
+          state.pollChoice = opt;
+        });
+        pollWrap.appendChild(btn);
+      });
+
+      // 3. Eisenhower
+      state.eisenhowerItems = cfg.tareasEisenhower.map((text, idx) => ({
+        text,
+        quad: idx === 0 ? 'Q1' : idx === 1 ? 'Q2' : idx === 2 ? 'Q3' : 'Q4'
+      }));
+      renderEisenhower();
+
+      // 4. WBS Calc
+      const wbsWrap = document.getElementById('wbsInputs');
+      wbsWrap.innerHTML = '';
+      cfg.wbs.forEach(item => {
+        const label = document.createElement('label');
+        label.className = 'field';
+        label.textContent = item.label;
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.step = '0.5';
+        input.value = item.defaultVal;
+        input.dataset.wbsId = item.id;
+        input.addEventListener('input', recalcWbs);
+        label.appendChild(input);
+        wbsWrap.appendChild(label);
+      });
+      recalcWbs();
+
+      // 5. Kanban
+      state.kanbanItems = cfg.kanban.map((text, i) => ({
+        text,
+        col: i === 0 ? 'En proceso' : 'Por hacer'
+      }));
+      renderKanban();
+    }
+
+    // =====================================================================
+    // 5. ACTIVIDAD 2: SLIDERS 168 HORAS
+    // =====================================================================
+    function initSliders() {
+      const wrap = document.getElementById('slidersWrap');
+      wrap.innerHTML = '';
+      SLIDERS_168.forEach(s => {
+        const row = document.createElement('div');
+        row.className = 'slider-row';
+        row.innerHTML = `
+          <div class="slider-head">
+            <span>${s.label}</span>
+            <span id="val_${s.id}">${s.defaultVal} h</span>
+          </div>
+          <input type="range" min="0" max="${s.max}" value="${s.defaultVal}" data-slider="${s.id}" />
+        `;
+        row.querySelector('input').addEventListener('input', recalc168);
+        wrap.appendChild(row);
+      });
+      recalc168();
+    }
+
+    function recalc168() {
+      let used = 0;
+      SLIDERS_168.forEach(s => {
+        const v = Number(document.querySelector(`[data-slider="${s.id}"]`).value);
+        document.getElementById(`val_${s.id}`).textContent = `${v} h`;
+        used += v;
+      });
+      const free = 168 - used;
+      state.horasLibres = free;
+      document.getElementById('kpiUsed').textContent = `${used} h`;
+      document.getElementById('kpiFree').textContent = `${free} h`;
+      document.getElementById('kpiFreeBox').style.borderColor = free < 0 ? 'var(--danger)' : 'var(--border)';
+    }
+
+    // =====================================================================
+    // 6. ACTIVIDAD 3: EISENHOWER
+    // =====================================================================
+    const QUAD_LABELS = {
+      Q1: 'Q1: Urgente e importante',
+      Q2: 'Q2: Importante, no urgente',
+      Q3: 'Q3: Urgente, no importante',
+      Q4: 'Q4: Ni urgente ni importante'
+    };
+
+    function renderEisenhower() {
+      const board = document.getElementById('eisenhowerBoard');
+      board.innerHTML = '';
+      Object.keys(QUAD_LABELS).forEach(q => {
+        const col = document.createElement('div');
+        col.className = 'quad';
+        col.innerHTML = `<h4>${QUAD_LABELS[q]}</h4>`;
+        state.eisenhowerItems.forEach((item, idx) => {
+          if (item.quad !== q) return;
+          const chip = document.createElement('div');
+          chip.className = 'chip';
+          chip.innerHTML = `<span>${item.text}</span>`;
+          const actions = document.createElement('div');
+          actions.className = 'chip-actions';
+          ['Q1','Q2','Q3','Q4'].forEach(target => {
+            if (target === q) return;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = `→ ${target}`;
+            b.addEventListener('click', () => {
+              state.eisenhowerItems[idx].quad = target;
+              renderEisenhower();
+            });
+            actions.appendChild(b);
+          });
+          chip.appendChild(actions);
+          col.appendChild(chip);
+        });
+        board.appendChild(col);
+      });
+    }
+
+    // =====================================================================
+    // 7. ACTIVIDAD 4: CALCULADORA x1.5 + 1 DÍA
+    // =====================================================================
+    function recalcWbs() {
+      let base = 0;
+      document.querySelectorAll('#wbsInputs input').forEach(inp => {
+        base += Math.max(0, Number(inp.value) || 0);
+      });
+      const adjusted = +(base * 1.5).toFixed(1);
+      state.horasBase = base;
+      state.horasAjustadas = adjusted;
+      document.getElementById('calcBase').textContent = `${base} h`;
+      document.getElementById('calcAdjusted').textContent = `${adjusted} h`;
+    }
+
+    // =====================================================================
+    // 8. ACTIVIDAD 5: KANBAN
+    // =====================================================================
+    const KANBAN_COLS = ['Por hacer', 'En proceso', 'Hecho'];
+
+    function renderKanban() {
+      const board = document.getElementById('kanbanBoard');
+      board.innerHTML = '';
+      KANBAN_COLS.forEach(cName => {
+        const col = document.createElement('div');
+        col.className = 'quad';
+        col.innerHTML = `<h4>${cName}</h4>`;
+        state.kanbanItems.forEach((item, idx) => {
+          if (item.col !== cName) return;
+          const chip = document.createElement('div');
+          chip.className = 'chip';
+          chip.innerHTML = `<span>${item.text}</span>`;
+          const actions = document.createElement('div');
+          actions.className = 'chip-actions';
+          KANBAN_COLS.forEach(target => {
+            if (target === cName) return;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = `→ ${target}`;
+            b.addEventListener('click', () => {
+              state.kanbanItems[idx].col = target;
+              renderKanban();
+            });
+            actions.appendChild(b);
+          });
+          chip.appendChild(actions);
+          col.appendChild(chip);
+        });
+        board.appendChild(col);
+      });
+    }
+
+    // =====================================================================
+    // 9. ACTIVIDAD 6: POMODORO
+    // =====================================================================
+    let pomoSeconds = 25 * 60;
+    let pomoTimer = null;
+
+    function updatePomoUI() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const s = String(pomoSeconds % 60).padStart(2, '0');
+      document.getElementById('pomoDisplay').textContent = `${m}:${s}`;
+    }
+
+    document.getElementById('pomoStart').addEventListener('click', () => {
+      if (pomoTimer) return;
+      pomoTimer = setInterval(() => {
+        if (pomoSeconds > 0) {
+          pomoSeconds--;
+          updatePomoUI();
+        } else {
+          clearInterval(pomoTimer);
+          pomoTimer = null;
+        }
+      }, 1000);
+    });
+    document.getElementById('pomoPause').addEventListener('click', () => {
+      clearInterval(pomoTimer);
+      pomoTimer = null;
+    });
+    document.getElementById('pomoReset').addEventListener('click', () => {
+      clearInterval(pomoTimer);
+      pomoTimer = null;
+      pomoSeconds = 25 * 60;
+      updatePomoUI();
+    });
+    document.getElementById('pomoBreak').addEventListener('click', () => {
+      clearInterval(pomoTimer);
+      pomoTimer = null;
+      pomoSeconds = 5 * 60;
+      updatePomoUI();
+    });
+
+    // =====================================================================
+    // 10. ACTIVIDAD 7: QUIZ
+    // =====================================================================
+    function initQuiz() {
+      const wrap = document.getElementById('quizWrap');
+      wrap.innerHTML = '';
+      QUIZ_QUESTIONS.forEach((item, qi) => {
+        const div = document.createElement('div');
+        div.className = 'quiz-q';
+        div.innerHTML = `<p>${qi + 1}. ${item.q}</p>` + item.opts.map((opt, oi) =>
+          `<label><input type="radio" name="q_${qi}" value="${oi}"> ${opt}</label>`
+        ).join('');
+        wrap.appendChild(div);
+      });
+    }
+
+    // =====================================================================
+    // 11. NAVEGACIÓN POR PESTAÑAS Y BOTONES DE ENVÍO
+    // =====================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', 'false'));
+        btn.setAttribute('aria-selected', 'true');
+        document.querySelectorAll('main section.card').forEach(sec => {
+          sec.hidden = sec.id !== targetId;
+        });
+      });
+    });
+
+    document.getElementById('groupSelect').addEventListener('change', (e) => {
+      state.grupo = e.target.value;
+      renderGroupContent();
+    });
+
+    document.getElementById('btnSendPoll').addEventListener('click', () => {
+      if (!state.pollChoice) {
+        alert('Selecciona una opción antes de enviar.');
+        return;
+      }
+      state.completed.add('poll');
+      updateProgressUI();
+      enviarEventoDocente('diagnostico', { detalle: { respuesta: state.pollChoice } });
+    });
+
+    document.getElementById('btnSend168').addEventListener('click', () => {
+      state.completed.add('168');
+      updateProgressUI();
+      enviarEventoDocente('auditoria_168', { detalle: { horas_libres: state.horasLibres } });
+    });
+
+    document.getElementById('btnResetEisenhower').addEventListener('click', () => {
+      const cfg = GROUP_CONFIG[state.grupo];
+      state.eisenhowerItems = cfg.tareasEisenhower.map((text, idx) => ({
+        text,
+        quad: idx === 0 ? 'Q1' : idx === 1 ? 'Q2' : idx === 2 ? 'Q3' : 'Q4'
+      }));
+      renderEisenhower();
+    });
+
+    document.getElementById('btnSendEisenhower').addEventListener('click', () => {
+      state.completed.add('eisenhower');
+      updateProgressUI();
+      const resumen = state.eisenhowerItems.map(i => `${i.quad}:${i.text.slice(0,18)}`).join(' | ');
+      enviarEventoDocente('eisenhower', {
+        prioridad_eisenhower: resumen,
+        detalle: { items: state.eisenhowerItems }
+      });
+    });
+
+    document.getElementById('btnSendCalc').addEventListener('click', () => {
+      state.completed.add('calc');
+      updateProgressUI();
+      enviarEventoDocente('estimacion_wbs', {
+        horas_estimadas: state.horasAjustadas,
+        dias_buffer: 1,
+        detalle: { horas_optimistas: state.horasBase, horas_x15: state.horasAjustadas }
+      });
+    });
+
+    document.getElementById('btnResetKanban').addEventListener('click', () => {
+      const cfg = GROUP_CONFIG[state.grupo];
+      state.kanbanItems = cfg.kanban.map((text, i) => ({
+        text,
+        col: i === 0 ? 'En proceso' : 'Por hacer'
+      }));
+      renderKanban();
+    });
+
+    document.getElementById('btnSendKanban').addEventListener('click', () => {
+      state.completed.add('kanban');
+      updateProgressUI();
+      const counts = { 'Por hacer': 0, 'En proceso': 0, 'Hecho': 0 };
+      state.kanbanItems.forEach(i => counts[i.col]++);
+      enviarEventoDocente('kanban', {
+        estado_kanban: `Por hacer:${counts['Por hacer']} | En proceso:${counts['En proceso']} | Hecho:${counts['Hecho']}`,
+        detalle: { items: state.kanbanItems }
+      });
+    });
+
+    document.getElementById('btnSendQuiz').addEventListener('click', () => {
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((item, qi) => {
+        const chosen = document.querySelector(`input[name="q_${qi}"]:checked`);
+        if (chosen && Number(chosen.value) === item.ans) score++;
+      });
+      state.quizScore = score;
+      state.completed.add('quiz');
+      updateProgressUI();
+      const compromiso = document.getElementById('commitmentInput').value.trim();
+      document.getElementById('quizFeedback').textContent = `Resultado: ${score}/${QUIZ_QUESTIONS.length} aciertos. Compromiso registrado.`;
+      enviarEventoDocente('cierre_quiz', {
+        puntaje_quiz: score,
+        compromiso,
+        detalle: { aciertos: score, total: QUIZ_QUESTIONS.length }
+      });
+    });
+
+    // Inicialización
+    initSliders();
+    initQuiz();
+    renderGroupContent();
+    updateProgressUI();
+  </script>
+</body>
+</html>
